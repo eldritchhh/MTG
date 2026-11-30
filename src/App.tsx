@@ -98,7 +98,7 @@ function useUpdateBanner() {
   const [release, setRelease] = useState<Release | null>(null)
   useEffect(() => {
     const check = () =>
-      latestRelease(true)
+      latestRelease()
         .then((r) => {
           let hidden: string | null = null
           try {
@@ -109,8 +109,12 @@ function useUpdateBanner() {
           if (isNewer(r) && r!.tag !== hidden) setRelease(r)
         })
         .catch(() => {}) // offline o GitHub non raggiungibile: niente banner
-    // a ogni apertura dell'app (una richiesta piccola a GitHub; non in background)
+    // a ogni ingresso nell'app (apertura o ritorno dallo sfondo); entro 30 minuti dall'ultimo controllo
+    // latestRelease usa il risultato salvato senza chiedere a GitHub
     check()
+    const onShow = () => document.visibilityState === 'visible' && check()
+    document.addEventListener('visibilitychange', onShow)
+    return () => document.removeEventListener('visibilitychange', onShow)
   }, [])
   return {
     release,
