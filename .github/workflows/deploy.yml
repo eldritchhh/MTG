@@ -5,6 +5,19 @@ name: Deploy su GitHub Pages
 on:
   push:
     branches: [main]
+    # come per l'APK: si ripubblica solo se cambia l'app
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'supabase/**'
+      - 'src/test/**'
+      - 'scripts/test-sql.sh'
+      - 'scripts/test-permissions.mjs'
+      - 'scripts/refresh-prices.mjs'
+      - '.github/workflows/test.yml'
+      - '.github/workflows/apk.yml'
+      - '.github/workflows/db-test.yml'
+      - '.github/workflows/prices.yml'
   workflow_dispatch:
 
 permissions:

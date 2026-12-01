@@ -5,6 +5,20 @@ name: APK Android
 on:
   push:
     branches: [main]
+    # niente release (e niente avviso di aggiornamento sui telefoni) se cambiano solo cose che non sono nell'app:
+    # documentazione, script SQL, test, altri workflow e script di servizio
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'supabase/**'
+      - 'src/test/**'
+      - 'scripts/test-sql.sh'
+      - 'scripts/test-permissions.mjs'
+      - 'scripts/refresh-prices.mjs'
+      - '.github/workflows/test.yml'
+      - '.github/workflows/deploy.yml'
+      - '.github/workflows/db-test.yml'
+      - '.github/workflows/prices.yml'
   workflow_dispatch:
 
 permissions:
