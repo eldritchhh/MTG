@@ -1,0 +1,33 @@
+name: Prezzi carte (ogni notte)
+
+# Riaggiorna da Scryfall i prezzi salvati nel database (tabella card_prices), così all'apertura di "Carte"
+# sono già freschi. Serve anche a tenere attivo il progetto Supabase gratuito (in pausa dopo 7 giorni fermo).
+# Richiede il secret SUPABASE_SECRET_KEY nell'environment test-env (Supabase → Project Settings → API Keys → secret key).
+on:
+  schedule:
+    - cron: '17 3 * * *' # ogni notte alle 3:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    environment: test-env
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Aggiorna i prezzi
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          if [ -z "$SUPABASE_SECRET_KEY" ]; then
+            echo "::warning::Manca il secret SUPABASE_SECRET_KEY in test-env: prezzi non aggiornati"
+            exit 0
+          fi
+          node scripts/refresh-prices.mjs
