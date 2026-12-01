@@ -76,6 +76,8 @@ create table if not exists app_migrations (name text primary key, done_at timest
 -- ---------- accesso e regole ----------
 grant select, insert, update, delete on card_loans, settlements, settlement_items to authenticated;
 grant select, insert, update on card_prices to authenticated;
+-- il workflow notturno dei prezzi (scripts/refresh-prices.mjs) usa la chiave segreta: ruolo service_role
+grant select, insert, update on card_prices to service_role;
 alter table card_loans enable row level security;
 alter table settlements enable row level security;
 alter table settlement_items enable row level security;
